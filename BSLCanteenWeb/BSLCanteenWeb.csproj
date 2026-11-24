@@ -379,6 +379,7 @@
     <Content Include="Views\Report\CouponStatusReport.cshtml" />
     <Content Include="Views\Report\EmployeeReport.cshtml" />
     <Content Include="Views\Visitor\VisitorIssueCoupon.cshtml" />
+    <Content Include="Views\Report\VisitorReport.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

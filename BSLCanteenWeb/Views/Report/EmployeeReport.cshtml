@@ -497,10 +497,10 @@
 
             var selectedValue = $('input[name="rb"]:checked').val();
             if (selectedValue == "Employeewise") {
-                Fn_EmployeeWise_Report(true);
+                Fn_EmployeeWise_Report(false);
             }
             else if (selectedValue == "EmployeewiseSummery") {
-                Fn_EmployeeWise_Summery(true);
+                Fn_EmployeeWise_Summery(false);
             }
             else {
 
@@ -673,13 +673,13 @@
                     </div>
                     <div class="col-sm-3">
                         <label>Canteen</label>
-                        <select id="ddlCanteen" class="form-control">
+                        <select id="ddlCanteen" class="form-control" onchange="onRadioChange();">
                             <option value="0">--Select--</option>
                         </select>
                     </div>
                     <div class="col-sm-3">
                         <label>Employee</label>
-                        <select id="ddlEmpName" class="form-control">
+                        <select id="ddlEmpName" class="form-control" onchange="onRadioChange();">
                             <option value="0">--Select--</option>
                         </select>
                     </div>

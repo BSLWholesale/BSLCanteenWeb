@@ -109,10 +109,10 @@
 
             var selectedValue = $('input[name="rb"]:checked').val();
             if (selectedValue == "Canteenwise") {
-                Fn_CanteenWise_Report();
+                Fn_CanteenWise_Report(false);
             }
             else if (selectedValue == "CanteenwiseSummery") {
-                Fn_CanteenWise_Summery();
+                Fn_CanteenWise_Summery(false);
             }
             else {
 
@@ -661,7 +661,7 @@
                     </div>
                     <div class="col-sm-4">
                         <label>Canteen</label>
-                        <select id="ddlCanteen" class="form-control">
+                        <select id="ddlCanteen" class="form-control" onchange="onRadioChange();">
                             <option value="0">--Select--</option>
                         </select>
                     </div>
