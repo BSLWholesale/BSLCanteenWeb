@@ -82,8 +82,16 @@
                 success: function (data) {
                     var obj = JSON.parse(data.message);
                     if (obj.vErrorMsg == "Success") {
-                        Swal.fire({ title: "", text: "Employee/Worker Details has been Updated", icon: "success" });
-                        window.location.href = '/Admin/ViewEmployeeList';
+                        Swal.fire({
+                            title: "",
+                            text: "Employee/Worker Details has been Updated",
+                            icon: "success",
+                            confirmButtonText: "OK"
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                window.location.href = '/Admin/ViewEmployeeList';
+                            }
+                        });
                     }
                     else {
                         Swal.fire({ title: "", text: obj.vErrorMsg, icon: "error" });
@@ -138,6 +146,11 @@
                     $("#txtEmpPassword").val(obj[0].EmpPassword);
                     $("#ddlEmpRole").val(obj[0].EmpRole);
                     $("#ddlEmpLocation").val(obj[0].EmpLocation);
+                    $("#ddlEmpLocation").prop("disabled", true);
+                    $("#ddlEmpLocation").css("background-color", "#E5E4E2");
+                    //$("#ddlEmpLocation").on("mousedown keydown", function (e) {
+                    //    e.preventDefault();
+                    //});
                     $("#ddlCanteenName").val(obj[0].CanteenId);
                     if (obj[0].EmpStatus) {
                         $("#EmpActiveStatus").prop('checked', true);

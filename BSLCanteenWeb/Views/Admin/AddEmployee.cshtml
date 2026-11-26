@@ -124,6 +124,33 @@
 
     }
 
+    function Fn_Check_Exist_Employe_With_Location() {
+
+        var clsEmployee = {};
+        clsEmployee.EmpId = $("#txtEmpId").val();
+        clsEmployee.EmpLocation = $("#ddlEmpLocation").val();
+
+        $.ajax({
+            type: "POST",
+            url: "/Admin/Fn_Fetch_EmployeeDetails",
+            contentType: "application/json;charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify(clsEmployee),
+            success: function (data) {
+                var obj = JSON.parse(data.message);
+                if (obj[0].vErrorMsg == "Success") {
+                    Swal.fire({ title: "", text: "Employee id already exist in " + clsEmployee.EmpLocation + " Location", icon: "error" });
+                    Fn_ResetFields();
+                }
+                else {
+
+                }
+            },
+            error: function (err) {
+                alert(err);
+            }
+        });
+    }
 
 </script>
 <div class="container mt-3">
@@ -190,7 +217,7 @@
                         <div class="col-sm-4">
                             <div class="form-group">
                                 <label class="form-label"><b>Location</b> <span style="color:red;">*</span></label>
-                                <select class="form-control" id="ddlEmpLocation" name="ddlEmpLocation">
+                                <select class="form-control" id="ddlEmpLocation" name="ddlEmpLocation" onchange="Fn_Check_Exist_Employe_With_Location();">
                                     <option value="0">--Select Location--</option>
                                     <option value="BSL">BSL</option>
                                     <option value="TPP">TPP</option>

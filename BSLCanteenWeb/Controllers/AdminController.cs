@@ -391,7 +391,7 @@ namespace BSLCanteenWeb.Controllers
 
                         string mobile = sheet.Cells[row, 7].Text.Trim();
                         string EmpMobile = "";
-                        if (string.IsNullOrEmpty(mobile))
+                        if (string.IsNullOrWhiteSpace(mobile))
                         {
                             EmpMobile = "";
                         }
