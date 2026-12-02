@@ -85,8 +85,9 @@
         function Fn_OnChange_ddlEmpName() {
             var strCriteria = "";
             var ddlEmpName = $("#ddlEmpName").val();
-            strCriteria = " AND EmployeeId=" + ddlEmpName + "";
-            Fn_Fill_DropdownList("ddlEmpLocation", "vGetEmpDetail", "EmpLocation", "", strCriteria);
+            var EmpLocation = sessionStorage.getItem("EmpLocation");
+            strCriteria = " AND EmployeeId=" + ddlEmpName + " AND EmpLocation ='" + EmpLocation + "'";
+            Fn_Fill_DropdownList("ddlEmpLocation", "EmployeeMaster", "EmpLocation", "", strCriteria);
 
             //var strCriteria = "";
             //var ddlEmpName = $("#ddlEmpName").val();
@@ -309,7 +310,7 @@
 
             var clsCouponReport = {};
             clsCouponReport.CreatedBy = sessionStorage.getItem("LogInID");
-            clsCouponReport.EmpLocation = sessionStorage.getItem("EmpLocation");
+            clsCouponReport.EmpLocation = $("#ddlEmpLocation").val();
             clsCouponReport.EmpId = $("#ddlEmpName").val();
             clsCouponReport.CouponIssueDate = formattedDate;
             clsCouponReport.OrderStatus = "Generated";
@@ -510,7 +511,13 @@
             "Self": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
             "New Joinee": [1, 6],
             "Over Time": [6],
-            "Guest": [13]
+            "Guest": [13],
+            "Visitor": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+            "Driver": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+            "Helper": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+            "Contractor": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+            "Vendor": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+            "Others": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
         };
 
         function Fn_EnableDisableMenuItems() {
@@ -561,7 +568,7 @@
     <div class="row">
         <div class="d-flex justify-content-between align-items-center">
             <h4>Issue Coupon</h4>
-            <span style="font-weight: 700;"><a class="btn btn-outline-primary" href="@Url.Action("VisitorIssueCoupon", "Visitor")">Go For Visitor Issue Coupon</a></span>
+            @*<span style="font-weight: 700;"><a class="btn btn-outline-primary" href="@Url.Action("VisitorIssueCoupon", "Visitor")">Go For Visitor Issue Coupon</a></span>*@
         </div>
         <div class="col-12">
             <div class="card pb-2">
@@ -598,6 +605,11 @@
                                 <option value="New Joinee">New Joinee</option>
                                 <option value="Over Time">Over Time</option>
                                 <option value="Guest">Guest</option>
+                                <option value="Driver">Driver</option>
+                                <option value="Helper">Helper</option>
+                                <option value="Contractor">Contractor</option>
+                                <option value="Vendor">Vendor</option>
+                                <option value="Others">Others</option>
                             </select>
                         </div>
                     </div>
