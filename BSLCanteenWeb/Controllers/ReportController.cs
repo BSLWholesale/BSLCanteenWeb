@@ -150,5 +150,35 @@ namespace BSLCanteenWeb.Controllers
         }
 
 
+        [HttpPost]
+        public JsonResult Fn_EmployeeCouponDetail(clsMonthlyReportReq objReq)
+        {
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri(Convert.ToString(ConfigurationManager.AppSettings["BSLCANTEENAPIURL"]));
+                client.DefaultRequestHeaders.Accept.Clear();
+                client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
+
+                string DATA = Newtonsoft.Json.JsonConvert.SerializeObject(objReq);
+
+                HttpContent content = new StringContent(DATA, UTF8Encoding.UTF8, "application/json");
+                HttpResponseMessage responsePost = client.PostAsync("api/Report/Fn_EmployeeCouponDetail", content).Result;
+                if (responsePost.IsSuccessStatusCode)
+                {
+                    return Json(new { success = true, message = responsePost.Content.ReadAsStringAsync().Result }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    var errorObj = new
+                    {
+                        vErrorMsg = "API Error: api/Report/Fn_EmployeeCouponDetail",
+                        vErrorCode = 400
+                    };
+                    return Json(new { success = false, message = Newtonsoft.Json.JsonConvert.SerializeObject(errorObj) }, JsonRequestBehavior.AllowGet);
+
+                }
+            }
+        }
+
     }
 }

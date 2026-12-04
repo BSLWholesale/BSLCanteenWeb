@@ -282,6 +282,8 @@
                         // Hide other tables
                         $("#tbodyEmpSummery").html('');
                         $("#tblEmpSummery").hide();
+                        $("#tbodyEmpCoupon").html('');
+                        $("#tblEmpCoupon").hide();
 
                         $("#tblEmp").show();
 
@@ -442,6 +444,8 @@
 
                         $("#tbodyEmp").html('');
                         $("#tblEmp").hide();
+                        $("#tbodyEmpCoupon").html('');
+                        $("#tblEmpCoupon").hide();
 
                         $("#tblEmpSummery").show();
 
@@ -492,6 +496,252 @@
             });
         }
 
+        //////////////////////////////
+
+
+
+        function Fn_EmployeeCouponDetail(isScroll = false) {
+
+            if (empIsLoading || (isScroll && !empHasMoreData)) {
+                return;
+            }
+
+            if (!isScroll) {
+
+                empCurrentPage = 1;
+                empHasMoreData = true;
+
+                empTotalRows = 0;
+                empLoadedRows = 0;
+
+                empTotalCoupons = 0;
+                empTotalPrice = 0;
+
+                empGroupCoupons = 0;
+                empGroupPrice = 0;
+
+                empPreviousId = "";
+                empPreviousName = "";
+
+                $("#tbodyEmpCoupon").html('');
+                $("#spnToalRowCount").html('');
+            }
+
+            empIsLoading = true;
+
+            var clsMonthlyReportReq = {};
+
+            clsMonthlyReportReq.OrderStatus = "Scanned";
+            clsMonthlyReportReq.EmpLocation = sessionStorage.getItem("EmpLocation");
+            clsMonthlyReportReq.PageNumber = empCurrentPage;
+            clsMonthlyReportReq.PageSize = empPageSize;
+            clsMonthlyReportReq.QueryType = "EmployeeCouponDetail";
+
+            if ($("#ddlCanteen").val() != "0") {
+                clsMonthlyReportReq.CanteenName = $("#ddlCanteen").val();
+            }
+            if ($("#ddlEmpName").val() != "0") {
+                clsMonthlyReportReq.EmpId = $("#ddlEmpName").val();
+            }
+            if ($("#txtFromDate").val() != "") {
+                clsMonthlyReportReq.FromDate = $("#txtFromDate").val();
+            }
+            if ($("#txtToDate").val() != "") {
+                clsMonthlyReportReq.ToDate = $("#txtToDate").val();
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/Report/Fn_EmployeeCouponDetail",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(clsMonthlyReportReq),
+                success: function (data) {
+
+                    var obj = JSON.parse(data.message);
+                    var html = "";
+
+                    if (obj.length > 0 && obj[0].vErrorMsg == "Success") {
+
+                        empTotalRows = parseInt(obj[0].TotalRows) || 0;
+
+                        for (var i = 0; i < obj.length; i++) {
+
+                            var empId = obj[i].EmpId;
+                            var empName = obj[i].EmpName;
+                            var price = parseFloat(obj[i].Price) || 0;
+
+                            // Check employee change
+                            if (empPreviousId !== "" &&
+                                (String(empPreviousId) !== String(empId) ||
+                                    String(empPreviousName) !== String(empName))) {
+
+                                // Previous Employee Total
+                                html += "<tr class='employee-total' style='font-weight:bold;background:#e8f0fe;'>";
+                                html += "<th>";
+                                html += "Total - " + empPreviousName + " (" + empPreviousId + ")" ;
+                                html += "</th>";
+                                html += "<th></th>";
+                                html += "<th></th>";
+                                html += "<th></th>";
+                                html += "<th></th>";
+                                html += "<th></th>";
+                                html += "<th></th>";
+                                html += "<th style='text-align:right;'>Coupons: " + empGroupCoupons + "</th>";
+                                html += "<th style='text-align:right;'>" + empGroupPrice.toFixed(2) + "</th>";
+                                html += "</tr>";
+
+                                // Reset employee totals
+                                empGroupCoupons = 0;
+                                empGroupPrice = 0;
+                            }
+
+                            // Update current employee
+                            empPreviousId = empId;
+                            empPreviousName = empName;
+
+                            empGroupCoupons++;
+                            empGroupPrice += price;
+
+                            // Grand totals
+                            empTotalCoupons++;
+                            empTotalPrice += price;
+
+                            // Detail Row
+                            html += "<tr>";
+
+                            html += "<td>" + obj[i].CouponId + "</td>";
+                            html += "<td>" + obj[i].CouponIssueDate + "</td>";
+                            html += "<td>" + obj[i].OrderTakenDate + "</td>";
+                            html += "<td>" + empId + "</td>";
+
+                            html += "<td>" + empName +
+                                (obj[i].CouponType != 'Self'
+                                    ? " <b>(" + obj[i].CouponType + ")</b>"
+                                    : "") +
+                                "</td>";
+
+                            html += "<td>" + obj[i].EmpDepartment + "</td>";
+                            html += "<td>" + obj[i].CanteenName + "</td>";
+                            html += "<td class='clsmenu'>" + obj[i].CategoryIcon + " " + obj[i].ItemName + "</td>";
+                            html += "<td style='text-align:right;'>" + price.toFixed(2) + "</td>";
+                            html += "</tr>";
+
+                            empLoadedRows++;
+                        }
+
+                        $("#tbodyEmpCoupon .total-row").remove();
+                        $("#tbodyEmpCoupon").append(html);
+
+                        var allRecordsLoaded = empLoadedRows >= empTotalRows || obj.length < empPageSize;
+
+                        // If all records loaded, display last employee total
+                        if (allRecordsLoaded) {
+
+                            if (empPreviousId !== "") {
+
+                                var lastTotalHtml = "";
+
+                                lastTotalHtml += "<tr class='employee-total' ";
+                                lastTotalHtml += "style='font-weight:bold;background:#e8f0fe;'>";
+                                lastTotalHtml += "<th>";
+                                lastTotalHtml += "Total - " + empPreviousName + " (" + empPreviousId + ")";
+                                lastTotalHtml += "</th>";
+                                lastTotalHtml += "<th></th>";
+                                lastTotalHtml += "<th></th>";
+                                lastTotalHtml += "<th></th>";
+                                lastTotalHtml += "<th></th>";
+                                lastTotalHtml += "<th></th>";
+                                lastTotalHtml += "<th></th>";
+                                lastTotalHtml += "<th style='text-align:right;'>Coupons: " + empGroupCoupons + "</th>";
+                                lastTotalHtml += "<th style='text-align:right;'>" + empGroupPrice.toFixed(2) + "</th>";
+                                lastTotalHtml += "</tr>";
+
+                                $("#tbodyEmpCoupon").append(lastTotalHtml);
+                            }
+
+                            // Grand Total
+                            var grandTotalHtml = "";
+
+                            grandTotalHtml += "<tr class='total-row' ";
+                            grandTotalHtml += "style='font-weight:bold;background:#d5e8d4;'>";
+
+                            grandTotalHtml += "<th>";
+                            grandTotalHtml += "GRAND TOTAL";
+                            grandTotalHtml += "</th>";
+                            grandTotalHtml += "<th></th>";
+                            grandTotalHtml += "<th></th>";
+                            grandTotalHtml += "<th></th>";
+                            grandTotalHtml += "<th></th>";
+                            grandTotalHtml += "<th></th>";
+                            grandTotalHtml += "<th></th>";
+                            grandTotalHtml += "<th style='text-align:right;'>Coupons: " + empTotalCoupons + "</th>";
+                            grandTotalHtml += "<th style='text-align:right;'>" + empTotalPrice.toFixed(2) + "</th>";
+
+                            grandTotalHtml += "</tr>";
+
+                            $("#tbodyEmpCoupon").append(grandTotalHtml);
+                        }
+
+                        $("#spnToalRowCount").html(
+                            "Total Records: " + empLoadedRows +
+                            " / " + empTotalRows
+                        );
+
+                        $("#tbodyEmp").html('');
+                        $("#tblEmp").hide();
+
+                        $("#tbodyEmpSummery").html('');
+                        $("#tblEmpSummery").hide();
+
+                        $("#tblEmpCoupon").show();
+
+                        // Pagination
+                        if (allRecordsLoaded) {
+                            empHasMoreData = false;
+                        }
+                        else {
+                            empHasMoreData = true;
+                            empCurrentPage++;
+                        }
+
+                    }
+                    else {
+
+                        if (!isScroll) {
+
+                            html += "<tr>";
+                            html += "<td colspan='9' class='text-center'>";
+                            html += (obj.length > 0
+                                ? obj[0].vErrorMsg
+                                : "No records found");
+                            html += "</td></tr>";
+
+                            $("#tbodyEmpCoupon").html(html);
+                        }
+
+                        empHasMoreData = false;
+
+                        $("#spnToalRowCount").html(
+                            "Total Records: " + empLoadedRows
+                        );
+                    }
+
+                    $("#tblEmpCoupon").show();
+                },
+
+                error: function (err) {
+                    console.log(err);
+                },
+
+                complete: function () {
+                    empIsLoading = false;
+                }
+            });
+        }
+
+
+
 
         function onRadioChange() {
 
@@ -502,8 +752,11 @@
             else if (selectedValue == "EmployeewiseSummery") {
                 Fn_EmployeeWise_Summery(false);
             }
+            else if (selectedValue == "EmployeeCoupon") {
+                Fn_EmployeeCouponDetail(false);
+            }
             else {
-
+                
             }
         }
 
@@ -516,21 +769,17 @@
 
             var selectedValue = $('input[name="rb"]:checked').val();
 
-            if (selectedValue == "Canteenwise") {
-                tab = document.getElementById('tblCanteen');
-                strFileName = "Canteenwise-Detail";
-            }
-            else if (selectedValue == "Employeewise") {
+            if (selectedValue == "Employeewise") {
                 tab = document.getElementById('tblEmp');
                 strFileName = "Employeewise-Detail";
-            }
-            else if (selectedValue == "CanteenwiseSummery") {
-                tab = document.getElementById('tblSummery');
-                strFileName = "Canteenwise-Summery";
             }
             else if (selectedValue == "EmployeewiseSummery") {
                 tab = document.getElementById('tblEmpSummery');
                 strFileName = "Employeewise-Summery";
+            }
+            else if (selectedValue == "EmployeeCoupon") {
+                tab = document.getElementById('tblEmpCoupon');
+                strFileName = "Employeewise-Coupon-Detail";
             }
 
             var tab_text = "<table border='2px'>";
@@ -685,11 +934,11 @@
                     </div>
                 </div>
                 <div class="row mt-2">
-                    <div class="col-sm-6">
+                    <div class="col-sm-8">
 
                         <div class="row mt-1">
                             <!-- Detail Column -->
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label>
                                     <input type="radio" name="rb" value="Employeewise" onchange="onRadioChange()" checked="checked" />
                                     Employeewise Detail
@@ -697,23 +946,30 @@
                             </div>
 
                             <!-- Summary Column -->
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label>
                                     <input type="radio" name="rb" value="EmployeewiseSummery" onchange="onRadioChange()" />
                                     Employeewise Summary
                                 </label>
                             </div>
+                            <!-- Emp Coupon Detail -->
+                            <div class="col-md-4">
+                                <label>
+                                    <input type="radio" name="rb" value="EmployeeCoupon" onchange="onRadioChange()" />
+                                    Employee Coupon Detail
+                                </label>
+                            </div>
                         </div>
 
                     </div>
-                    <div class="col-sm-6 position-relative">
+                    <div class="col-sm-4 position-relative">
                         <div class="position-absolute end-0" style="padding-right: 15px;">
                             <button id="btnSearch" class="btn btn-primary" onclick="onRadioChange();"> Search</button>
                             <button id="btnExport" class="btn btn-primary" onclick="Fn_ExportExcel();"> Export</button>
                         </div>
                     </div>
                 </div>
-                <div class="table-responsive mt-3">                    
+                <div class="table-responsive mt-3">
 
                     <table class="table table-bordered table-hover" id="tblEmp" style="display: none;">
                         <thead>
@@ -744,6 +1000,24 @@
                             </tr>
                         </thead>
                         <tbody id="tbodyEmpSummery"></tbody>
+                    </table>
+
+                    <!-- Emp Coupon Detail-->
+                    <table class="table table-bordered table-hover" id="tblEmpCoupon" style="display: none;">
+                        <thead>
+                            <tr style="background-color: #06BBCC; background-image: linear-gradient(to bottom, #10D4E6, #1BCEDE); color: white;">
+                                <th>CouponId</th>
+                                <th>IssueDate</th>
+                                <th>OrderDate</th>
+                                <th>EmpId</th>
+                                <th>EmpName</th>
+                                <th>Department</th>
+                                <th>CanteenName</th>
+                                <th>ItemName</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyEmpCoupon"></tbody>
                     </table>
                 </div>
 
