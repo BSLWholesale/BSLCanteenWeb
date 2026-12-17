@@ -314,7 +314,7 @@ namespace BSLCanteenWeb.Controllers
                         List<string> arrLocation = new List<string>
                         {
                             "BSL", "TPP", "BFL", "WORSTED1",
-                            "WEAVING-4", "BTM", "BJF", "MILL7"
+                            "WEAVING-4", "BTM", "BJF", "MILL7", "Toshco"
                         };
 
                         // Validate Location
